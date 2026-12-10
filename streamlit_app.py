@@ -16,7 +16,9 @@ if "auth_mode" not in st.session_state:
     st.session_state["auth_mode"] = "login"  # login 또는 signup 상태 추적
 
 # 3. Supabase DB 연결 엔진 초기화 (문자열 파싱 에러 원천 차단)
-DB_URI = "postgresql://postgres.tfowutksytpzarkxhvxl:jeO4tg2HfSyE5W9I@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres"
+# 기존의 하드코딩 라인을 아래와 같이 안전하게 변경합니다.
+# 로컬에서는 secrets.toml을 읽고, 배포 서버에서는 세팅된 Secrets 설정을 읽습니다.
+DB_URI = st.secrets["DB_URI"]
 
 @st.cache_resource
 def get_supabase_engine():
