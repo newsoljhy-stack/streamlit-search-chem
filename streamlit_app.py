@@ -236,7 +236,7 @@ if "auth_mode" not in st.session_state:
 
 # 3. Supabase DB 연결 엔진 초기화
 # 주의: 실제 배포 시에는 DB_URI를 코드에 직접 노출하지 말고 st.secrets["DB_URI"]를 사용하세요.
-DB_URI = "postgresql://postgres.tfowutksytpzarkxhvxl:jeO4tg2HfSyE5W9I@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres"
+DB_URI = st.secrets["DB_URI"]
 
 @st.cache_resource
 def get_supabase_engine():
