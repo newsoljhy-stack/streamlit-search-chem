@@ -265,11 +265,16 @@ def test_db_connection():
 # DB 연결 테스트 (임시)
 test_db_connection()
 
-
 @st.cache_resource
 def get_supabase_engine():
-    """커넥션 풀 엔진을 재사용하여 안정성 유지"""
-    return create_engine(DB_URI, pool_pre_ping=True)
+    return create_engine(
+        st.secrets["DB_URI"],
+        poolclass=NullPool,
+        connect_args={
+            "connect_timeout": 10,
+            "sslmode": "require"
+        }
+    )
 
 # 🔒 [보안] 비밀번호 SHA-256 해싱 함수
 def hash_password(password: str) -> str:
