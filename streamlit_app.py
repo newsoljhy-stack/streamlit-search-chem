@@ -223,8 +223,11 @@ import pandas as pd
 import hashlib
 from sqlalchemy import create_engine, text
 
+import logging
+from sqlalchemy.pool import NullPool
+
 # 1. 웹 페이지 기본 레이아웃 설정
-st.set_page_config(page_title="Supabase 화학물질 매핑 시스템", layout="wide")
+st.set_page_config(page_title="SB 화학물질 매핑 시스템", layout="wide")
 
 # 2. 인증 및 상태 관리를 위한 세션 변수 초기화
 if "logged_in" not in st.session_state:
@@ -236,7 +239,43 @@ if "auth_mode" not in st.session_state:
 
 # 3. Supabase DB 연결 엔진 초기화
 # 주의: 실제 배포 시에는 DB_URI를 코드에 직접 노출하지 말고 st.secrets["DB_URI"]를 사용하세요.
+logger = logging.getLogger(__name__)
+
 DB_URI = st.secrets["DB_URI"]
+
+@st.cache_resource
+def get_engine():
+    return create_engine(
+        DB_URI,
+        poolclass=NullPool,
+        pool_pre_ping=True,
+        connect_args={
+            "connect_timeout": 10,
+            "sslmode": "require"
+        }
+    )
+
+engine = get_engine()
+
+def test_db_connection():
+    try:
+        with engine.connect() as conn:
+            result = conn.execute(text("SELECT current_database(), current_user"))
+            db_name, db_user = result.fetchone()
+
+        st.success("Supabase PostgreSQL 연결 성공")
+        st.write("Database:", db_name)
+        st.write("User:", db_user)
+        return True
+
+    except Exception as e:
+        logger.exception("Supabase DB connection failed")
+        st.error(f"DB 연결 실패: {type(e).__name__}")
+        return False
+
+# DB 연결 테스트 (임시)
+test_db_connection()
+
 
 @st.cache_resource
 def get_supabase_engine():
