@@ -244,8 +244,6 @@ logger = logging.getLogger(__name__)
 DB_URI = st.secrets["DB_URI"]
 
 
-engine = get_supabase_engine()
-
 def test_db_connection():
     try:
         with engine.connect() as conn:
@@ -262,11 +260,7 @@ def test_db_connection():
         st.error(f"DB 연결 실패: {type(e).__name__}")
         return False
 
-import logging
-from sqlalchemy import create_engine, text
-from sqlalchemy.pool import NullPool
 
-logger = logging.getLogger(__name__)
 
 @st.cache_resource
 def get_supabase_engine():
