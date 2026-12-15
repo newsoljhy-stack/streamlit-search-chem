@@ -23,7 +23,7 @@ DB_URI = st.secrets["DB_URI"]
 @st.cache_resource
 def get_supabase_engine():
     """커넥션 풀 엔진을 재사용하여 안정성 유지"""
-    return create_engine(DB_URI, pool_pre_ping=True)
+    return create_engine(st.secrets["DB_URI"], pool_pre_ping=True)
 
 # 🔒 [보안] 비밀번호 SHA-256 해싱 함수
 def hash_password(password: str) -> str:
