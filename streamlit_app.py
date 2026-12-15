@@ -243,19 +243,8 @@ logger = logging.getLogger(__name__)
 
 DB_URI = st.secrets["DB_URI"]
 
-@st.cache_resource
-def get_engine():
-    return create_engine(
-        DB_URI,
-        poolclass=NullPool,
-        pool_pre_ping=True,
-        connect_args={
-            "connect_timeout": 10,
-            "sslmode": "require"
-        }
-    )
 
-engine = get_engine()
+engine = get_supabase_engine()
 
 def test_db_connection():
     try:
