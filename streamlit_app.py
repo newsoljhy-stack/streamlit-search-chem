@@ -5,7 +5,7 @@ import hashlib
 from sqlalchemy import create_engine, text
 
 # 1. 웹 페이지 기본 레이아웃 설정
-st.set_page_config(page_title="Supabase 화학물질 매핑 시스템", layout="wide")
+st.set_page_config(page_title="DB 화학물질 매핑 시스템", layout="wide")
 
 # 2. 인증 및 상태 관리를 위한 세션 변수 초기화
 if "logged_in" not in st.session_state:
@@ -280,7 +280,7 @@ engine = get_supabase_engine()
 def hash_password(password: str) -> str:
     return hashlib.sha256(password.encode()).hexdigest()
 
-'''
+
 # 🔑 [인증] Supabase DB 회원 데이터 검증 함수 (로그인)
 def verify_user_from_db(username: str, password_raw: str):
     if not username.strip() or not password_raw.strip():
@@ -294,8 +294,8 @@ def verify_user_from_db(username: str, password_raw: str):
     with engine.connect() as conn:
         result = conn.execute(text(query), {"username": username, "password_hash": pwd_hash}).fetchone()
         return result[0] if result else None
-'''
 
+'''
 def verify_user_from_db(username: str, password_raw: str):
 
     if not username.strip() or not password_raw.strip():
@@ -325,7 +325,8 @@ def verify_user_from_db(username: str, password_raw: str):
     except Exception:
         logger.exception("로그인 DB 조회 실패")
         raise
-        
+'''
+
 # 📝 [등록] Supabase DB 회원가입 처리 함수
 def register_user_to_db(username: str, password_raw: str, name_ko: str):
     engine = get_supabase_engine()
@@ -487,7 +488,7 @@ else:
             st.session_state["user_fullname"] = ""
             st.rerun()
 
-    st.title("🧪 Supabase 화학물질 통합 검색 (BM25 랭킹 적용)")
+    st.title("🧪 화학물질 통합 검색 (BM25 랭킹 적용)")
     st.write("검색어와의 연관도(BM25 점수)가 높은 순으로 화학물질을 정렬하여 보여줍니다.")
 
     with st.form(key="search_form", clear_on_submit=False):
@@ -503,7 +504,7 @@ else:
         with st.spinner("BM25 알고리즘으로 관련도 높은 데이터를 분석 중..."):
             result_df = search_supabase_chemical_bm25(search_query)
             if not result_df.empty:
-                st.success(f"Supabase 검색 완료: 연관도 상위 {len(result_df)}건의 데이터가 매치되었습니다.")
+                st.success(f"SB 검색 완료: 연관도 상위 {len(result_df)}건의 데이터가 매치되었습니다.")
                 
                 csv = result_df.to_csv(index=False).encode('utf-8-sig')
                 st.download_button(
@@ -515,7 +516,7 @@ else:
                 
                 st.dataframe(result_df, use_container_width=True)
             else:
-                st.warning(f"'{search_query}'에 일치하는 화학물질 데이터가 Supabase에 존재하지 않습니다.")
+                st.warning(f"'{search_query}'에 일치하는 화학물질 데이터가 DB에 존재하지 않습니다.")
     elif submit_button and not search_query:
         st.warning("검색어를 한 글자 이상 입력한 후 검색해 주세요.")
     else:
