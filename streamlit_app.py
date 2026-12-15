@@ -286,6 +286,7 @@ engine = get_supabase_engine()
 def hash_password(password: str) -> str:
     return hashlib.sha256(password.encode()).hexdigest()
 
+'''
 # 🔑 [인증] Supabase DB 회원 데이터 검증 함수 (로그인)
 def verify_user_from_db(username: str, password_raw: str):
     if not username.strip() or not password_raw.strip():
@@ -299,7 +300,38 @@ def verify_user_from_db(username: str, password_raw: str):
     with engine.connect() as conn:
         result = conn.execute(text(query), {"username": username, "password_hash": pwd_hash}).fetchone()
         return result[0] if result else None
+'''
 
+def verify_user_from_db(username: str, password_raw: str):
+
+    if not username.strip() or not password_raw.strip():
+        return None
+
+    pwd_hash = hash_password(password_raw)
+
+    query = text("""
+        SELECT user_name_ko
+        FROM public.dashboard_users
+        WHERE username = :username
+          AND password_hash = :password_hash;
+    """)
+
+    try:
+        with engine.connect() as conn:
+            result = conn.execute(
+                query,
+                {
+                    "username": username.strip(),
+                    "password_hash": pwd_hash
+                }
+            ).fetchone()
+
+        return result[0] if result else None
+
+    except Exception:
+        logger.exception("로그인 DB 조회 실패")
+        raise
+        
 # 📝 [등록] Supabase DB 회원가입 처리 함수
 def register_user_to_db(username: str, password_raw: str, name_ko: str):
     engine = get_supabase_engine()
