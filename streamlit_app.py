@@ -291,25 +291,9 @@ def verify_user_from_db(username: str, password_raw: str):
         SELECT user_name_ko FROM public.dashboard_users 
         WHERE username = :username AND password_hash = :password_hash;
     """
-    with engine.connect() as conn:
-        result = conn.execute(text(query), {"username": username, "password_hash": pwd_hash}).fetchone()
-        return result[0] if result else None
-
-'''
-def verify_user_from_db(username: str, password_raw: str):
-
-    if not username.strip() or not password_raw.strip():
-        return None
-
-    pwd_hash = hash_password(password_raw)
-
-    query = text("""
-        SELECT user_name_ko
-        FROM public.dashboard_users
-        WHERE username = :username
-          AND password_hash = :password_hash;
-    """)
-
+    #with engine.connect() as conn:
+    #    result = conn.execute(text(query), {"username": username, "password_hash": pwd_hash}).fetchone()
+    #    return result[0] if result else None
     try:
         with engine.connect() as conn:
             result = conn.execute(
@@ -325,7 +309,8 @@ def verify_user_from_db(username: str, password_raw: str):
     except Exception:
         logger.exception("로그인 DB 조회 실패")
         raise
-'''
+
+
 
 # 📝 [등록] Supabase DB 회원가입 처리 함수
 def register_user_to_db(username: str, password_raw: str, name_ko: str):
