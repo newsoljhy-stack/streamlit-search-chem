@@ -262,8 +262,11 @@ def test_db_connection():
         st.error(f"DB 연결 실패: {type(e).__name__}")
         return False
 
-# DB 연결 테스트 (임시)
-test_db_connection()
+import logging
+from sqlalchemy import create_engine, text
+from sqlalchemy.pool import NullPool
+
+logger = logging.getLogger(__name__)
 
 @st.cache_resource
 def get_supabase_engine():
@@ -275,6 +278,9 @@ def get_supabase_engine():
             "sslmode": "require"
         }
     )
+
+# 모든 기능에서 이 엔진 하나만 사용
+engine = get_supabase_engine()
 
 # 🔒 [보안] 비밀번호 SHA-256 해싱 함수
 def hash_password(password: str) -> str:
