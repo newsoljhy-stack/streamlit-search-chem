@@ -297,7 +297,7 @@ def verify_user_from_db(username: str, password_raw: str):
     try:
         with engine.connect() as conn:
             result = conn.execute(
-                query,
+                text(query),
                 {
                     "username": username.strip(),
                     "password_hash": pwd_hash
